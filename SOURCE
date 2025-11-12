@@ -1,0 +1,39 @@
+		public class MyFailureHandler : IFailuresPreprocessor
+        {
+            public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
+            {
+            
+            	Document doc = failuresAccessor.GetDocument();
+                foreach (FailureMessageAccessor failureMessageAccessor in failuresAccessor.GetFailureMessages())
+                {
+                	FailureDefinitionId failId = failureMessageAccessor.GetFailureDefinitionId();
+                	if (failId == BuiltInFailures.InaccurateFailures.InaccurateGrid)
+                	{
+                		failuresAccessor.DeleteWarning(failureMessageAccessor);
+                	}
+                	
+//                	foreach (ElementId elementId in failureMessageAccessor.GetFailingElementIds())
+//                	{
+//                		Element e = doc.GetElement(elementId);
+//                		TaskDialog.Show("Error",e.Name);
+//                	}
+                }
+                return FailureProcessingResult.Continue;
+            }
+        }
+		
+		
+		
+		public void MakeLines()
+		{
+			Document doc = this.ActiveUIDocument.Document;
+			using (Transaction t = new Transaction(doc, "Make Lines"))
+			{
+				t.Start();
+			    FailureHandlingOptions failOpt = t.GetFailureHandlingOptions();
+                failOpt.SetFailuresPreprocessor(new MyFailureHandler());
+                t.SetFailureHandlingOptions(failOpt);
+				MakeLine(doc, new XYZ(10,0,0), new XYZ(10.00001,20,0));
+				t.Commit();
+			}
+		}
